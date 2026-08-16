@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head>
+  <body class="homey-widget">
+    <div class="homey-form-group">
+      <p data-i18n="pair.intro"></p>
+      <label class="homey-form-label" for="ski">Homey EEBUS SKI</label>
+      <input id="ski" class="homey-form-input" type="text" readonly value="Loading...">
+      <p class="homey-form-hint" data-i18n="pair.ski_hint"></p>
+    </div>
+
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="qr">SHIP installation data</label>
+      <textarea id="qr" class="homey-form-textarea" rows="4" readonly></textarea>
+    </div>
+
+    <button id="copy" class="homey-button-secondary-full" type="button" data-i18n="pair.copy"></button>
+    <button id="continue" class="homey-button-primary-full" type="button" data-i18n="pair.continue"></button>
+
+    <script>
+      function translate() {
+        document.querySelectorAll('[data-i18n]').forEach((element) => {
+          element.textContent = Homey.__(element.dataset.i18n);
+        });
+      }
+
+      async function initializePairingView() {
+        translate();
+        Homey.setTitle(Homey.__('pair.title'));
+        try {
+          const info = await Homey.emit('get_pairing_info');
+          document.getElementById('ski').value = info.ski || '';
+          document.getElementById('qr').value = info.qr || '';
+        } catch (error) {
+          await Homey.alert(error.message || String(error), 'error');
+        }
+
+        document.getElementById('copy').addEventListener('click', async () => {
+          await navigator.clipboard.writeText(document.getElementById('ski').value);
+        });
+        document.getElementById('continue').addEventListener('click', () => Homey.showView('list_devices'));
+      }
+
+      initializePairingView().catch((error) => Homey.alert(error.message || String(error), 'error'));
+    </script>
+  </body>
+</html>

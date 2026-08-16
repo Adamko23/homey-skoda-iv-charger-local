@@ -1,0 +1,9 @@
+{
+  "pair": {
+    "title": "EEBUS párovanie",
+    "intro": "Otvor Configuration Manager wallboxu, prejdi do Energy Management (EEBUS/HEMS) a schváľ nižšie zobrazenú identitu Homey. Potom pokračuj vyhľadaním wallboxu.",
+    "ski_hint": "Túto identitu ponechaj spárovanú. Je uložená v Homey a zostane zachovaná po reštarte aplikácie aj Homey.",
+    "copy": "Kopírovať SKI",
+    "continue": "Pokračovať"
+  }
+}

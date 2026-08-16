@@ -1,0 +1,258 @@
+{
+  "id": "com.skoda.ivcharger.local",
+  "version": "0.1.4",
+  "sdk": 3,
+  "compatibility": ">=12.4.5",
+  "runtime": "nodejs",
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Skoda iV Charger Local",
+    "sk": "Skoda iV Charger Local"
+  },
+  "description": {
+    "en": "Local EEBUS control for first-generation Skoda iV Charger Connect and Connect+ wallboxes.",
+    "sk": "Lokálne EEBUS ovládanie prvej generácie wallboxov Skoda iV Charger Connect a Connect+."
+  },
+  "category": "energy",
+  "brandColor": "#4BA82E",
+  "author": {
+    "name": "Adamko"
+  },
+  "icon": "/assets/icon.svg",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png"
+  },
+  "capabilities": {
+    "eebus_connected": {
+      "type": "boolean",
+      "title": {
+        "en": "EEBUS connected",
+        "sk": "EEBUS pripojené"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/connection.svg"
+    },
+    "eebus_control_state": {
+      "type": "enum",
+      "title": {
+        "en": "Charging permission",
+        "sk": "Povolenie nabíjania"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "values": [
+        {
+          "id": "allowed",
+          "title": {
+            "en": "Allowed",
+            "sk": "Povolené"
+          }
+        },
+        {
+          "id": "blocked",
+          "title": {
+            "en": "Blocked",
+            "sk": "Zablokované"
+          }
+        },
+        {
+          "id": "unknown",
+          "title": {
+            "en": "Unknown",
+            "sk": "Neznáme"
+          }
+        }
+      ]
+    }
+  },
+  "flow": {
+    "actions": [
+      {
+        "id": "start_charging",
+        "highlight": true,
+        "title": {
+          "en": "Allow charging",
+          "sk": "Povoliť nabíjanie"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=elli_gen1"
+          }
+        ]
+      },
+      {
+        "id": "stop_charging",
+        "highlight": true,
+        "title": {
+          "en": "Block charging",
+          "sk": "Zablokovať nabíjanie"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=elli_gen1"
+          }
+        ]
+      },
+      {
+        "id": "reconnect",
+        "title": {
+          "en": "Reconnect EEBUS",
+          "sk": "Obnoviť EEBUS spojenie"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=elli_gen1"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "is_eebus_connected",
+        "title": {
+          "en": "EEBUS !{{is|is not}} connected",
+          "sk": "EEBUS !{{je|nie je}} pripojené"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=elli_gen1"
+          }
+        ]
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "id": "elli_gen1",
+      "name": {
+        "en": "Skoda iV Charger Connect/Connect+",
+        "sk": "Skoda iV Charger Connect/Connect+"
+      },
+      "class": "evcharger",
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "lan"
+      ],
+      "icon": "/drivers/elli_gen1/assets/icon.svg",
+      "images": {
+        "small": "/drivers/elli_gen1/assets/images/small.png",
+        "large": "/drivers/elli_gen1/assets/images/large.png"
+      },
+      "pair": [
+        {
+          "id": "eebus_info",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "prev": "eebus_info",
+            "next": "add_devices"
+          },
+          "options": {
+            "singular": true
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "capabilities": [
+        "evcharger_charging",
+        "evcharger_charging_state",
+        "measure_power",
+        "meter_power",
+        "measure_current",
+        "eebus_connected",
+        "eebus_control_state"
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "EEBUS connection",
+            "sk": "EEBUS pripojenie"
+          },
+          "children": [
+            {
+              "id": "homey_ski",
+              "type": "label",
+              "label": {
+                "en": "Homey SKI",
+                "sk": "Homey SKI"
+              },
+              "hint": {
+                "en": "This identity must be approved in the wallbox Configuration Manager.",
+                "sk": "Túto identitu treba schváliť v Configuration Manageri wallboxu."
+              },
+              "value": ""
+            },
+            {
+              "id": "wallbox_ski",
+              "type": "text",
+              "label": {
+                "en": "Wallbox SKI",
+                "sk": "SKI wallboxu"
+              },
+              "hint": {
+                "en": "40 hexadecimal characters shown by the wallbox. Spaces and colons are accepted.",
+                "sk": "40 hexadecimálnych znakov zobrazených wallboxom. Medzery a dvojbodky sú povolené."
+              },
+              "value": ""
+            },
+            {
+              "id": "wallbox_ip",
+              "type": "text",
+              "label": {
+                "en": "Wallbox IP address",
+                "sk": "IP adresa wallboxu"
+              },
+              "hint": {
+                "en": "A DHCP reservation is strongly recommended for Wi-Fi operation.",
+                "sk": "Pri Wi-Fi pripojení dôrazne odporúčame rezerváciu adresy v DHCP."
+              },
+              "value": ""
+            },
+            {
+              "id": "max_current",
+              "type": "number",
+              "label": {
+                "en": "Allowed charging current",
+                "sk": "Povolený nabíjací prúd"
+              },
+              "units": {
+                "en": "A",
+                "sk": "A"
+              },
+              "value": 16,
+              "min": 6,
+              "max": 32,
+              "step": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "pair": {
+    "title": "Pair EEBUS",
+    "intro": "Open the wallbox Configuration Manager, go to Energy Management (EEBUS/HEMS), and approve the Homey identity shown below. Then continue to discover the wallbox.",
+    "ski_hint": "Keep this identity paired. It is stored on Homey and survives app and Homey restarts.",
+    "copy": "Copy SKI",
+    "continue": "Continue"
+  }
+}

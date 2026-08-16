@@ -1,0 +1,11 @@
+--- asn1.go
++++ asn1.go
+@@ -255,7 +255,7 @@
+ 	switch bytes[0] {
+ 	case 0:
+ 		*out = false
+-	case 0xff:
++	case 1, 0xff:
+ 		*out = true
+ 	default:
+ 		return false

@@ -1,0 +1,6 @@
+/node_modules/
+/.homeybuild/
+/bin/eebus-helper-*
+/userdata/
+/env.json
+helper/eebus-helper
