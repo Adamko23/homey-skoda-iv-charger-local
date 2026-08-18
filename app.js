@@ -97,12 +97,12 @@ class SkodaIvChargerApp extends Homey.App {
 
   _registerFlowCards() {
     this.homey.flow.getActionCard('start_charging').registerRunListener(async ({ device }) => {
-      await device.setChargingAllowed(true);
+      await device.setChargingAllowed(true, 'homey_flow');
       return true;
     });
 
     this.homey.flow.getActionCard('stop_charging').registerRunListener(async ({ device }) => {
-      await device.setChargingAllowed(false);
+      await device.setChargingAllowed(false, 'homey_flow');
       return true;
     });
 

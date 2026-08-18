@@ -2,6 +2,10 @@
 
 const Homey = require('homey');
 const ReconnectPolicy = require('../../lib/reconnect-policy');
+const {
+  CHARGING_TIMELINE_CAPABILITIES,
+  chargingTimelineCapability,
+} = require('../../lib/action-timeline');
 
 const SETTINGS_RESTART_KEYS = new Set(['wallbox_ski', 'wallbox_ip', 'max_current']);
 
@@ -16,16 +20,24 @@ class ElliGen1Device extends Homey.Device {
     this._pollInFlight = false;
     this._lastConnected = null;
     this._lastStatusError = null;
+    this._chargingCommandInFlight = false;
+    this._hasObservedChargingPermission = false;
     this._reconnectPolicy = new ReconnectPolicy();
 
+    await this._ensureCapabilities();
+
+    this.registerCapabilityListener('onoff', async (enabled) => {
+      await this.setChargingAllowed(enabled, 'homey_control');
+    });
+
     this.registerCapabilityListener('evcharger_charging', async (enabled) => {
-      await this.setChargingAllowed(enabled);
+      await this.setChargingAllowed(enabled, 'homey_control');
     });
 
     const storedDesiredEnabled = await this.getStoreValue('desired_enabled');
     const desiredEnabled = storedDesiredEnabled !== false;
     if (storedDesiredEnabled == null) await this.setStoreValue('desired_enabled', true);
-    await this._safeSetCapability('evcharger_charging', desiredEnabled);
+    await this._syncChargingPermission(desiredEnabled);
     await this._safeSetCapability('eebus_control_state', desiredEnabled ? 'allowed' : 'blocked');
     await this._safeSetCapability('eebus_connected', false);
 
@@ -64,17 +76,27 @@ class ElliGen1Device extends Homey.Device {
     }
   }
 
-  async setChargingAllowed(enabled) {
+  async setChargingAllowed(enabled, source = 'homey_control') {
     const allowed = enabled === true;
     await this.setStoreValue('desired_enabled', allowed);
-    await this._safeSetCapability('evcharger_charging', allowed);
+    await this._syncChargingPermission(allowed);
     await this._safeSetCapability('eebus_control_state', allowed ? 'allowed' : 'blocked');
 
-    const result = await this.homey.app.eebus.setCharging(
-      allowed,
-      Number(this.getSetting('max_current') || 16),
-    );
-    await this.applyEebusStatus(result);
+    this._chargingCommandInFlight = true;
+    try {
+      const result = await this.homey.app.eebus.setCharging(
+        allowed,
+        Number(this.getSetting('max_current') || 16),
+      );
+      await this.applyEebusStatus(result);
+      await this._recordChargingTimelineActivity(allowed, source);
+      this.homey.app.recordDiagnostic(
+        'change',
+        `Wallbox ${this.getName()}: charging ${allowed ? 'allowed' : 'blocked'} via ${source}`,
+      );
+    } finally {
+      this._chargingCommandInFlight = false;
+    }
   }
 
   async reconnectEebus() {
@@ -122,8 +144,18 @@ class ElliGen1Device extends Homey.Device {
       await this._safeSetCapability('eebus_connected', status.connected);
     }
     if (typeof status.enabled === 'boolean') {
-      await this._safeSetCapability('evcharger_charging', status.enabled);
+      const previousPermission = this.getCapabilityValue('onoff');
+      const externallyChanged = this._hasObservedChargingPermission
+        && !this._chargingCommandInFlight
+        && typeof previousPermission === 'boolean'
+        && previousPermission !== status.enabled;
+
+      await this._syncChargingPermission(status.enabled);
       await this._safeSetCapability('eebus_control_state', status.enabled ? 'allowed' : 'blocked');
+      if (externallyChanged) {
+        await this._recordChargingTimelineActivity(status.enabled, 'external');
+      }
+      this._hasObservedChargingPermission = true;
     }
     if (typeof status.charging_state === 'string') {
       await this._safeSetCapability('evcharger_charging_state', status.charging_state);
@@ -173,6 +205,26 @@ class ElliGen1Device extends Homey.Device {
     await this.setCapabilityValue(capability, value).catch((error) => {
       this.error(`Failed to set ${capability}`, error);
     });
+  }
+
+  async _ensureCapabilities() {
+    for (const capability of ['onoff', ...CHARGING_TIMELINE_CAPABILITIES]) {
+      if (!this.hasCapability(capability)) {
+        await this.addCapability(capability);
+      }
+    }
+  }
+
+  async _syncChargingPermission(allowed) {
+    await this._safeSetCapability('onoff', allowed);
+    await this._safeSetCapability('evcharger_charging', allowed);
+  }
+
+  async _recordChargingTimelineActivity(allowed, source) {
+    const capability = chargingTimelineCapability(allowed, source);
+    if (!capability || !this.hasCapability(capability)) return;
+    const current = this.getCapabilityValue(capability) === true;
+    await this._safeSetCapability(capability, !current);
   }
 
   async onSettings({ changedKeys }) {

@@ -1,6 +1,6 @@
 {
   "name": "com.skoda.ivcharger.local",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Local EEBUS control for first-generation Skoda iV wallboxes on Homey Pro",
   "main": "app.js",
   "engines": {

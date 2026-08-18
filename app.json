@@ -1,6 +1,6 @@
 {
   "id": "com.skoda.ivcharger.local",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "sdk": 3,
   "compatibility": ">=12.4.5",
   "runtime": "nodejs",
@@ -35,6 +35,14 @@
       "getable": true,
       "setable": false,
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "EEBUS connection restored",
+        "sk": "EEBUS spojenie obnovené"
+      },
+      "insightsTitleFalse": {
+        "en": "EEBUS connection lost",
+        "sk": "EEBUS spojenie prerušené"
+      },
       "uiComponent": "sensor",
       "icon": "/assets/connection.svg"
     },
@@ -70,6 +78,48 @@
           }
         }
       ]
+    },
+    "wallbox_activity_allow_homey_control": {
+      "type": "boolean",
+      "title": { "en": "Charging allowed by Homey control", "sk": "Nabíjanie povolené cez Homey ovládanie" },
+      "getable": true, "setable": false, "uiComponent": null, "insights": true,
+      "insightsTitleTrue": { "en": "Charging allowed (device control)", "sk": "Nabíjanie povolené (ovládanie zariadenia)" },
+      "insightsTitleFalse": { "en": "Charging allowed (device control)", "sk": "Nabíjanie povolené (ovládanie zariadenia)" }
+    },
+    "wallbox_activity_allow_homey_flow": {
+      "type": "boolean",
+      "title": { "en": "Charging allowed by Homey Flow", "sk": "Nabíjanie povolené cez Homey Flow" },
+      "getable": true, "setable": false, "uiComponent": null, "insights": true,
+      "insightsTitleTrue": { "en": "Charging allowed (Homey Flow)", "sk": "Nabíjanie povolené (Homey Flow)" },
+      "insightsTitleFalse": { "en": "Charging allowed (Homey Flow)", "sk": "Nabíjanie povolené (Homey Flow)" }
+    },
+    "wallbox_activity_allow_external": {
+      "type": "boolean",
+      "title": { "en": "Charging allowed externally", "sk": "Nabíjanie povolené externe" },
+      "getable": true, "setable": false, "uiComponent": null, "insights": true,
+      "insightsTitleTrue": { "en": "Charging allowed (wallbox/external)", "sk": "Nabíjanie povolené (wallbox/externe)" },
+      "insightsTitleFalse": { "en": "Charging allowed (wallbox/external)", "sk": "Nabíjanie povolené (wallbox/externe)" }
+    },
+    "wallbox_activity_block_homey_control": {
+      "type": "boolean",
+      "title": { "en": "Charging blocked by Homey control", "sk": "Nabíjanie zablokované cez Homey ovládanie" },
+      "getable": true, "setable": false, "uiComponent": null, "insights": true,
+      "insightsTitleTrue": { "en": "Charging blocked (device control)", "sk": "Nabíjanie zablokované (ovládanie zariadenia)" },
+      "insightsTitleFalse": { "en": "Charging blocked (device control)", "sk": "Nabíjanie zablokované (ovládanie zariadenia)" }
+    },
+    "wallbox_activity_block_homey_flow": {
+      "type": "boolean",
+      "title": { "en": "Charging blocked by Homey Flow", "sk": "Nabíjanie zablokované cez Homey Flow" },
+      "getable": true, "setable": false, "uiComponent": null, "insights": true,
+      "insightsTitleTrue": { "en": "Charging blocked (Homey Flow)", "sk": "Nabíjanie zablokované (Homey Flow)" },
+      "insightsTitleFalse": { "en": "Charging blocked (Homey Flow)", "sk": "Nabíjanie zablokované (Homey Flow)" }
+    },
+    "wallbox_activity_block_external": {
+      "type": "boolean",
+      "title": { "en": "Charging blocked externally", "sk": "Nabíjanie zablokované externe" },
+      "getable": true, "setable": false, "uiComponent": null, "insights": true,
+      "insightsTitleTrue": { "en": "Charging blocked (wallbox/external)", "sk": "Nabíjanie zablokované (wallbox/externe)" },
+      "insightsTitleFalse": { "en": "Charging blocked (wallbox/external)", "sk": "Nabíjanie zablokované (wallbox/externe)" }
     }
   },
   "flow": {
@@ -179,14 +229,34 @@
         }
       ],
       "capabilities": [
+        "onoff",
         "evcharger_charging",
         "evcharger_charging_state",
         "measure_power",
         "meter_power",
         "measure_current",
         "eebus_connected",
-        "eebus_control_state"
+        "eebus_control_state",
+        "wallbox_activity_allow_homey_control",
+        "wallbox_activity_allow_homey_flow",
+        "wallbox_activity_allow_external",
+        "wallbox_activity_block_homey_control",
+        "wallbox_activity_block_homey_flow",
+        "wallbox_activity_block_external"
       ],
+      "capabilitiesOptions": {
+        "onoff": {
+          "title": { "en": "Charging permission", "sk": "Povolenie nabíjania" },
+          "preventInsights": true,
+          "preventTag": false
+        },
+        "wallbox_activity_allow_homey_control": { "preventTag": true },
+        "wallbox_activity_allow_homey_flow": { "preventTag": true },
+        "wallbox_activity_allow_external": { "preventTag": true },
+        "wallbox_activity_block_homey_control": { "preventTag": true },
+        "wallbox_activity_block_homey_flow": { "preventTag": true },
+        "wallbox_activity_block_external": { "preventTag": true }
+      },
       "settings": [
         {
           "type": "group",

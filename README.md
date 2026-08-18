@@ -33,17 +33,19 @@ An Ethernet connection to the wallbox is not required; local Wi-Fi is supported.
 
 - Persistent EEBUS identity and SHIP pairing
 - mDNS discovery with optional fixed wallbox IP
-- Allow or block charging from the device tile and Homey Flows
+- Native on/off button on the device tile: lit means charging is allowed, dim means charging is blocked
+- Allow or block charging from the device controls and Homey Flows
 - Persistent desired charging permission, reapplied after reconnects
 - Automatic EEBUS reconnect and helper restart after network or power interruptions
 - EEBUS connection and charging-permission status
 - Charging state, power, current, and charged energy when exposed by the Gen1 firmware
 - Local diagnostic status, change history, and technical log
+- Device Timeline entries distinguish Homey device control, Homey Flow, and external wallbox-side permission changes
 - Compatibility with the legacy Elli certificate encoding ASN.1 boolean TRUE as `0x01`
 
 ## Charging control
 
-**Allow charging** sets the configured EEBUS current limit. **Block charging** sets the EEBUS current limit to zero. Homey's automatically generated Start/Stop charging actions operate the same device charging capability; they do not cut mains power to the wallbox.
+**Allow charging** sets the configured EEBUS current limit. **Block charging** sets the EEBUS current limit to zero. The small power button on the Homey tile controls this permission directly; it does not cut mains power to the wallbox. The existing Start/Stop charging actions and the app's explicit Allow/Block Flow cards remain supported.
 
 If the Elli/Škoda app also has solar forecast or price-optimized charging enabled, its schedules may add their own restrictions. Disable those schedules when Homey should be the only charging controller.
 
